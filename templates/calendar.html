@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Calendar{% endblock %}
+
+{% block content %}
+<div class="calendar-page">
+
+  <!-- Toolbar -->
+  <div class="calendar-toolbar">
+    <div class="calendar-toolbar-left">
+      <a href="{{ url_for('calendar', view=view) }}" class="btn btn-secondary">Today</a>
+
+      {% if view == 'month' %}
+        <a href="{{ url_for('calendar', view=view, year=prev_year, month=prev_month) }}" class="calendar-nav-btn">&lt;</a>
+        <a href="{{ url_for('calendar', view=view, year=next_year, month=next_month) }}" class="calendar-nav-btn">&gt;</a>
+      {% elif view == 'week' %}
+        <a href="{{ url_for('calendar', view=view, week_start=prev_week_start.isoformat()) }}" class="calendar-nav-btn">&lt;</a>
+        <a href="{{ url_for('calendar', view=view, week_start=next_week_start.isoformat()) }}" class="calendar-nav-btn">&gt;</a>
+      {% elif view == 'year' %}
+        <a href="{{ url_for('calendar', view=view, year=prev_year) }}" class="calendar-nav-btn">&lt;</a>
+        <a href="{{ url_for('calendar', view=view, year=next_year) }}" class="calendar-nav-btn">&gt;</a>
+      {% elif view == 'day' %}
+        <a href="{{ url_for('calendar', view=view, date=prev_date.isoformat()) }}" class="calendar-nav-btn">&lt;</a>
+        <a href="{{ url_for('calendar', view=view, date=next_date.isoformat()) }}" class="calendar-nav-btn">&gt;</a>
+      {% endif %}
+
+      <button id="quickAddEventBtn" class="btn btn-primary" title="Add new event">
+        + Event
+      </button>
+    </div>
+
+    <div class="calendar-toolbar-right">
+      <a href="{{ url_for('calendar', view='day') }}"
+         class="calendar-view-btn {% if view == 'day' %}calendar-view-btn-active{% endif %}">
+         Day
+      </a>
+      <a href="{{ url_for('calendar', view='week') }}"
+         class="calendar-view-btn {% if view == 'week' %}calendar-view-btn-active{% endif %}">
+         Week
+      </a>
+      <a href="{{ url_for('calendar', view='month') }}"
+         class="calendar-view-btn {% if view == 'month' %}calendar-view-btn-active{% endif %}">
+         Month
+      </a>
+      <a href="{{ url_for('calendar', view='year') }}"
+         class="calendar-view-btn {% if view == 'year' %}calendar-view-btn-active{% endif %}">
+         Year
+      </a>
+    </div>
+  </div>
+
+  <div class="calendar-container">
+    {% if view != 'day' %}
+      <h1>Cycle calendar</h1>
+    {% endif %}
+
+    {% if view == 'month' %}
+      {% include 'calendar_month.html' %}
+    {% elif view == 'week' %}
+      {% include 'calendar_week.html' %}
+    {% elif view == 'year' %}
+      {% include 'calendar_year.html' %}
+    {% elif view == 'day' %}
+      {% include 'calendar_day.html' %}
+    {% endif %}
+
+  </div>
+</div>
+
+<!-- Include Event Modal -->
+{% include 'event_modal.html' %}
+
+{% endblock %}
+
+{% block scripts %}
+<!-- Event Management JavaScript -->
+<script>
+console.log('Calendar page loaded');
+console.log('Looking for quickAddEventBtn element...');
+</script>
+<script src="{{ url_for('static', filename='js/events.js') }}?v={{ range(1, 99999) | random }}"></script>
+<script>
+// Debug: Check if EventManager loaded
+setTimeout(() => {
+    console.log('EventManager available:', typeof EventManager !== 'undefined');
+    console.log('window.eventManager:', window.eventManager);
+    const btn = document.getElementById('quickAddEventBtn');
+    console.log('Button found:', btn);
+    if (btn && !window.eventManager) {
+        console.error('ERROR: events.js did not load properly!');
+    }
+}, 500);
+</script>
+{% endblock %}

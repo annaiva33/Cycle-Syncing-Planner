@@ -1,0 +1,56 @@
+<!-- Week view template -->
+<div class="calendar-header">
+  <h2>{{ calendar_data.week_label }}</h2>
+  <p>Weekly view with phase-based coloring.</p>
+</div>
+
+<div class="calendar-layout">
+  <!-- Left column: legend -->
+  <div class="calendar-legend-side">
+    <p class="calendar-legend-title">Each day is colored by phase:</p>
+    <div class="calendar-legend-vertical">
+      <span class="legend-item">
+        <span class="legend-color phase-menstrual"></span> Menstrual
+      </span>
+      <span class="legend-item">
+        <span class="legend-color phase-follicular"></span> Follicular
+      </span>
+      <span class="legend-item">
+        <span class="legend-color phase-ovulatory"></span> Ovulatory
+      </span>
+      <span class="legend-item">
+        <span class="legend-color phase-luteal"></span> Luteal
+      </span>
+    </div>
+  </div>
+
+  <!-- Right column: week grid -->
+  <div class="week-view-wrapper">
+    <div class="week-grid">
+      {% for day in calendar_data.days %}
+        <div class="week-day-column {{ day.phase_class }}" data-date="{{ day.date.strftime('%Y-%m-%d') }}">
+          <!-- Day header -->
+          <div class="week-day-header">
+            <div class="week-day-name">{{ day.weekday_short }}</div>
+            {% if day.date == today %}
+              <div class="week-day-number week-day-number-today">{{ day.day_number }}</div>
+            {% else %}
+              <div class="week-day-number">{{ day.day_number }}</div>
+            {% endif %}
+          </div>
+
+          <!-- Phase info -->
+          <div class="week-day-phase">
+            <div class="week-phase-name">{{ day.phase }}</div>
+            <div class="week-phase-day">Day {{ day.day_in_cycle }}</div>
+          </div>
+
+          <!-- Events for this day -->
+          <div class="week-day-content">
+            <div class="week-day-events"></div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>

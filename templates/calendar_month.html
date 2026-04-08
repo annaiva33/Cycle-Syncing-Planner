@@ -1,0 +1,62 @@
+<!-- Month view template -->
+<div class="calendar-header">
+  <h2>{{ calendar_data.month_name }}</h2>
+  <p>Each day is colored by phase.</p>
+</div>
+
+<div class="calendar-layout">
+  <!-- Left column: legend -->
+  <div class="calendar-legend-side">
+    <p class="calendar-legend-title">Each day is colored by phase:</p>
+    <div class="calendar-legend-vertical">
+      <span class="legend-item">
+        <span class="legend-color phase-menstrual"></span> Menstrual
+      </span>
+      <span class="legend-item">
+        <span class="legend-color phase-follicular"></span> Follicular
+      </span>
+      <span class="legend-item">
+        <span class="legend-color phase-ovulatory"></span> Ovulatory
+      </span>
+      <span class="legend-item">
+        <span class="legend-color phase-luteal"></span> Luteal
+      </span>
+    </div>
+  </div>
+
+  <!-- Right column: big month grid -->
+  <div class="calendar-grid-wrapper">
+    <div class="calendar-grid">
+      <div class="calendar-weekday">Mon</div>
+      <div class="calendar-weekday">Tue</div>
+      <div class="calendar-weekday">Wed</div>
+      <div class="calendar-weekday">Thu</div>
+      <div class="calendar-weekday">Fri</div>
+      <div class="calendar-weekday">Sat</div>
+      <div class="calendar-weekday">Sun</div>
+
+      {% for week in calendar_data.weeks %}
+        {% for cell in week %}
+          {% if not cell %}
+            <div class="calendar-cell calendar-cell-empty"></div>
+          {% else %}
+            <div class="calendar-cell {{ cell.phase_class }}" data-date="{{ cell.date.strftime('%Y-%m-%d') }}">
+              {% if cell.date == today %}
+                <div class="calendar-cell-date calendar-cell-date-today">{{ cell.date.day }}</div>
+              {% else %}
+                <div class="calendar-cell-date">{{ cell.date.day }}</div>
+              {% endif %}
+
+              <div class="calendar-cell-phase-name">
+                {{ cell.phase }}
+              </div>
+
+              <!-- Events will be inserted here by JavaScript -->
+              <div class="calendar-cell-events"></div>
+            </div>
+          {% endif %}
+        {% endfor %}
+      {% endfor %}
+    </div>
+  </div>
+</div>

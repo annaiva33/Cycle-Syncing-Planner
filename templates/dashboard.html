@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <h1>Your cycle today</h1>
+
+    <!-- Current Phase Card -->
+    <div class="phase-card phase-{{ current_phase.lower() }}">
+        <div class="phase-card-header">
+            <h2>{{ phase_info.emoji }} {{ current_phase }} phase</h2>
+            <p class="phase-day">Day {{ day_in_cycle }} of {{ cycle_data.cycle_length }}</p>
+        </div>
+        <div class="phase-card-body">
+            <div class="phase-stat">
+                <span class="phase-stat-label">Energy:</span>
+                <span class="phase-stat-value">{{ phase_info.energy_level }}</span>
+            </div>
+            <div class="phase-stat">
+                <span class="phase-stat-label">Mood:</span>
+                <span class="phase-stat-value">{{ phase_info.mood }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Two Column Layout -->
+    <div class="dashboard-grid">
+        <!-- Left Column: Today & Upcoming Events -->
+        <div class="dashboard-section">
+            <h3>Today's Schedule</h3>
+            {% if today_events %}
+                <div class="events-list">
+                    {% for event in today_events %}
+                    <div class="event-item event-type-{{ event.event_type }}">
+                        <div class="event-time">
+                            {% if event.all_day %}
+                                All day
+                            {% else %}
+                                {{ event.start_datetime.strftime('%I:%M %p') }}
+                            {% endif %}
+                        </div>
+                        <div class="event-details">
+                            <div class="event-title">{{ event.title }}</div>
+                            {% if event.location %}
+                                <div class="event-location">📍 {{ event.location }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="empty-state">No events scheduled for today. <a href="{{ url_for('calendar') }}">Add an event</a></p>
+            {% endif %}
+
+            <h3>Upcoming This Week</h3>
+            {% if upcoming_events %}
+                <div class="events-list">
+                    {% for event in upcoming_events %}
+                    <div class="event-item event-type-{{ event.event_type }}">
+                        <div class="event-date">
+                            {{ event.start_datetime.strftime('%a, %b %d') }}
+                            <span class="event-time-small">
+                                {% if not event.all_day %}
+                                    {{ event.start_datetime.strftime('%I:%M %p') }}
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="event-details">
+                            <div class="event-title">{{ event.title }}</div>
+                            {% if event.location %}
+                                <div class="event-location">📍 {{ event.location }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="empty-state">No upcoming events this week.</p>
+            {% endif %}
+        </div>
+
+        <!-- Right Column: Recommendations & Phase Calendar -->
+        <div class="dashboard-section">
+            <h3>Phase Recommendations</h3>
+            <div class="recommendations-grid">
+                <div class="recommendation-item">
+                    <span class="rec-icon">💼</span>
+                    <div>
+                        <strong>Work:</strong>
+                        <p>{{ phase_info.domains.Workload }}</p>
+                    </div>
+                </div>
+                <div class="recommendation-item">
+                    <span class="rec-icon">👥</span>
+                    <div>
+                        <strong>Social:</strong>
+                        <p>{{ phase_info.domains.Social_Life }}</p>
+                    </div>
+                </div>
+                <div class="recommendation-item">
+                    <span class="rec-icon">💝</span>
+                    <div>
+                        <strong>Romantic:</strong>
+                        <p>{{ phase_info.domains.Romantic }}</p>
+                    </div>
+                </div>
+                <div class="recommendation-item">
+                    <span class="rec-icon">✈️</span>
+                    <div>
+                        <strong>Travel:</strong>
+                        <p>{{ phase_info.domains.Travel }}</p>
+                    </div>
+                </div>
+                <div class="recommendation-item">
+                    <span class="rec-icon">🧘</span>
+                    <div>
+                        <strong>Wellness:</strong>
+                        <p>{{ phase_info.domains.Wellness }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <h3>Your Cycle Preview</h3>
+            <div class="cycle-preview">
+                {% for item in next_phases[:14] %}
+                <div class="cycle-preview-day phase-{{ item.phase.lower() }}" title="{{ item.date }} - {{ item.phase }} (Day {{ item.day_in_cycle }})">
+                    <div class="preview-day-number">{{ item.date.split('-')[2]|int }}</div>
+                    <div class="preview-day-phase">{{ item.phase[:3] }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+        <a href="{{ url_for('calendar') }}" class="btn btn-primary">View Full Calendar</a>
+        <a href="{{ url_for('calendar') }}?view=day" class="btn btn-secondary">Today's Details</a>
+        <a href="{{ url_for('settings') }}" class="btn btn-secondary">Update Cycle Info</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}Settings{% endblock %}
+
+{% block content %}
+<div class="settings-page">
+  <h1>Settings</h1>
+
+  <!-- Account Info -->
+  <div class="phase-card">
+    <h2>Account Information</h2>
+    <p><strong>Email:</strong> {{ user.email }}</p>
+    {% if cycle_data %}
+      <p><strong>Cycle length:</strong> {{ cycle_data.cycle_length }} days</p>
+      <p><strong>Cycle started:</strong> {{ cycle_data.cycle_start_date.strftime('%B %d, %Y') }}</p>
+    {% endif %}
+    <p><a href="{{ url_for('onboarding') }}" class="btn btn-secondary">Update cycle data</a></p>
+  </div>
+
+  <!-- Google Calendar Integration -->
+  <div class="phase-card" style="margin-top: 1.5rem;">
+    <h2>Google Calendar Integration</h2>
+
+    {% if session.get('sync_message') %}
+      <div class="sync-message success">
+        ✅ {{ session.pop('sync_message') }}
+      </div>
+    {% endif %}
+
+    {% if google_auth %}
+      <div class="google-connected">
+        <p class="status-badge connected">
+          <span class="status-icon">✓</span> Connected to Google Calendar
+        </p>
+
+        {% if google_auth.google_email %}
+          <p><strong>Account:</strong> {{ google_auth.google_email }}</p>
+        {% endif %}
+
+        {% if google_auth.last_synced_at %}
+          <p><strong>Last synced:</strong> {{ google_auth.last_synced_at.strftime('%B %d, %Y at %I:%M %p') }}</p>
+        {% else %}
+          <p><strong>Last synced:</strong> Never</p>
+        {% endif %}
+
+        <div style="margin-top: 1rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <button onclick="syncGoogleCalendar()" class="btn btn-primary">
+            Sync Now
+          </button>
+
+          <form action="{{ url_for('google_calendar_disconnect') }}" method="POST" style="display: inline;">
+            <button type="submit" class="btn btn-secondary"
+                    onclick="return confirm('Disconnect Google Calendar? Events will remain in both calendars.')">
+              Disconnect
+            </button>
+          </form>
+        </div>
+
+        <div id="sync-status" style="margin-top: 1rem;"></div>
+      </div>
+    {% else %}
+      <div class="google-disconnected">
+        <p>Connect your Google Calendar to:</p>
+        <ul class="benefits-list">
+          <li>✨ View all your events on your cycle calendar</li>
+          <li>✨ Create events that sync to Google Calendar</li>
+          <li>✨ Get phase-aware scheduling recommendations</li>
+          <li>✨ Automatic two-way sync</li>
+        </ul>
+
+        <a href="{{ url_for('google_calendar_connect') }}" class="btn btn-primary" style="margin-top: 1rem;">
+          Connect Google Calendar
+        </a>
+
+        <p style="margin-top: 0.75rem; font-size: 0.85rem; color: #6b7280;">
+          <strong>Secure:</strong> Your tokens are encrypted and never shared.
+        </p>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Account Actions -->
+  <div class="phase-card" style="margin-top: 1.5rem;">
+    <h2>Account Actions</h2>
+    <a href="{{ url_for('logout') }}" class="btn btn-secondary">Log Out</a>
+  </div>
+</div>
+
+<script>
+async function syncGoogleCalendar() {
+  const statusDiv = document.getElementById('sync-status');
+  const syncButton = event.target;
+
+  syncButton.disabled = true;
+  syncButton.textContent = 'Syncing...';
+  statusDiv.innerHTML = '<p style="color: #6b7280;">⏳ Syncing with Google Calendar...</p>';
+
+  try {
+    const response = await fetch('/google-calendar/sync', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    });
+
+    const data = await response.json();
+
+    if (data.success) {
+      statusDiv.innerHTML = `
+        <div class="sync-message success">
+          ✅ Sync complete!<br>
+          Pulled: ${data.pulled.created} new, ${data.pulled.updated} updated<br>
+          Pushed: ${data.pushed} event(s) to Google
+        </div>
+      `;
+
+      // Reload page after 2 seconds to show updated sync time
+      setTimeout(() => location.reload(), 2000);
+    } else {
+      statusDiv.innerHTML = `<div class="sync-message error">❌ ${data.error}</div>`;
+    }
+  } catch (error) {
+    statusDiv.innerHTML = `<div class="sync-message error">❌ Sync failed: ${error.message}</div>`;
+  } finally {
+    syncButton.disabled = false;
+    syncButton.textContent = 'Sync Now';
+  }
+}
+</script>
+
+<style>
+.settings-page {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.benefits-list {
+  margin: 1rem 0;
+  padding-left: 1.25rem;
+}
+
+.benefits-list li {
+  margin-bottom: 0.5rem;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.status-badge.connected {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.status-icon {
+  font-size: 1.1rem;
+}
+
+.sync-message {
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.sync-message.success {
+  background: #d1fae5;
+  color: #065f46;
+  border: 1px solid #6ee7b7;
+}
+
+.sync-message.error {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+</style>
+
+{% endblock %}

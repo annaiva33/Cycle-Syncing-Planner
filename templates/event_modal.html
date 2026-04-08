@@ -1,0 +1,471 @@
+<!-- Event Creation/Edit Modal -->
+<div class="event-modal" id="eventModal">
+    <div class="event-modal-content">
+        <div class="event-modal-header">
+            <h2 id="modalTitle">Create Event</h2>
+            <button class="modal-close" aria-label="Close modal">&times;</button>
+        </div>
+
+        <form id="eventForm" class="event-form">
+            <!-- Title -->
+            <div class="form-group">
+                <label for="eventTitle">Title *</label>
+                <input
+                    type="text"
+                    id="eventTitle"
+                    name="title"
+                    required
+                    placeholder="Event title"
+                    maxlength="200"
+                >
+            </div>
+
+            <!-- Date & Time -->
+            <div class="form-row">
+                <div class="form-group form-group-half">
+                    <label for="eventDate">Date *</label>
+                    <input
+                        type="date"
+                        id="eventDate"
+                        name="date"
+                        required
+                    >
+                </div>
+
+                <div class="form-group form-group-half">
+                    <label for="eventTime">Time</label>
+                    <input
+                        type="time"
+                        id="eventTime"
+                        name="time"
+                    >
+                </div>
+            </div>
+
+            <!-- Duration & Type -->
+            <div class="form-row">
+                <div class="form-group form-group-half">
+                    <label for="eventDuration">Duration (minutes)</label>
+                    <select id="eventDuration" name="duration">
+                        <option value="15">15 minutes</option>
+                        <option value="30">30 minutes</option>
+                        <option value="60" selected>1 hour</option>
+                        <option value="90">1.5 hours</option>
+                        <option value="120">2 hours</option>
+                        <option value="180">3 hours</option>
+                        <option value="240">4 hours</option>
+                    </select>
+                </div>
+
+                <div class="form-group form-group-half">
+                    <label for="eventType">Type</label>
+                    <select id="eventType" name="event_type">
+                        <option value="task">Task</option>
+                        <option value="appointment">Appointment</option>
+                        <option value="meeting">Meeting</option>
+                        <option value="social">Social</option>
+                        <option value="wellness">Wellness</option>
+                        <option value="work">Work</option>
+                        <option value="personal">Personal</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- All Day Toggle -->
+            <div class="form-group form-checkbox">
+                <label>
+                    <input
+                        type="checkbox"
+                        id="eventAllDay"
+                        name="all_day"
+                    >
+                    <span>All day event</span>
+                </label>
+            </div>
+
+            <!-- Location -->
+            <div class="form-group">
+                <label for="eventLocation">Location</label>
+                <input
+                    type="text"
+                    id="eventLocation"
+                    name="location"
+                    placeholder="Optional location"
+                    maxlength="200"
+                >
+            </div>
+
+            <!-- Description -->
+            <div class="form-group">
+                <label for="eventDescription">Description</label>
+                <textarea
+                    id="eventDescription"
+                    name="description"
+                    rows="3"
+                    placeholder="Optional details"
+                    maxlength="1000"
+                ></textarea>
+            </div>
+
+            <!-- Phase Recommendation (if available) -->
+            <div class="phase-recommendation" id="phaseRecommendation" style="display: none;">
+                <div class="phase-rec-icon">💡</div>
+                <div class="phase-rec-content">
+                    <strong>Phase Insight:</strong>
+                    <p id="phaseRecText"></p>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary modal-cancel">Cancel</button>
+                <button type="button" id="deleteEventBtn" class="btn btn-danger" style="display: none;">Delete</button>
+                <button type="submit" class="btn btn-primary">Save Event</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+/* Event Modal Styles */
+.event-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(2px);
+}
+
+.event-modal.modal-active {
+    display: flex;
+}
+
+.event-modal-content {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    max-width: 600px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: modalSlideIn 0.3s ease-out;
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.event-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.event-modal-header h2 {
+    margin: 0;
+    font-size: 1.5rem;
+    color: #111827;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 2rem;
+    color: #6b7280;
+    cursor: pointer;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    transition: all 0.2s;
+}
+
+.modal-close:hover {
+    background: #f3f4f6;
+    color: #111827;
+}
+
+/* Form Styles */
+.event-form {
+    padding: 1.5rem;
+}
+
+.form-group {
+    margin-bottom: 1.25rem;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-family: inherit;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #f472b6;
+    box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.1);
+}
+
+.form-group textarea {
+    resize: vertical;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.form-group-half {
+    margin-bottom: 1.25rem;
+}
+
+.form-checkbox {
+    display: flex;
+    align-items: center;
+}
+
+.form-checkbox label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    margin: 0;
+}
+
+.form-checkbox input[type="checkbox"] {
+    width: auto;
+    margin-right: 0.5rem;
+    cursor: pointer;
+}
+
+/* Phase Recommendation */
+.phase-recommendation {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    border-left: 4px solid #f59e0b;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    gap: 0.75rem;
+}
+
+.phase-rec-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.phase-rec-content {
+    flex: 1;
+}
+
+.phase-rec-content strong {
+    color: #92400e;
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+.phase-rec-content p {
+    margin: 0;
+    color: #78350f;
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+/* Form Actions */
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e5e7eb;
+}
+
+.btn {
+    padding: 0.625rem 1.25rem;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #ec4899 0%, #f472b6 100%);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #db2777 0%, #ec4899 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(236, 72, 153, 0.3);
+}
+
+.btn-secondary {
+    background: #f3f4f6;
+    color: #374151;
+}
+
+.btn-secondary:hover {
+    background: #e5e7eb;
+}
+
+.btn-danger {
+    background: #ef4444;
+    color: white;
+}
+
+.btn-danger:hover {
+    background: #dc2626;
+}
+
+/* Event Display in Calendar Cells */
+.calendar-cell-events {
+    margin-top: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.week-day-events {
+    padding: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 100px;
+}
+
+.event-bar {
+    background: #3b82f6;
+    color: white;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.event-bar:hover {
+    transform: translateX(2px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.event-bar-title {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.event-bar-time {
+    font-size: 0.65rem;
+    opacity: 0.9;
+}
+
+.event-bar.event-completed {
+    opacity: 0.6;
+    text-decoration: line-through;
+}
+
+.event-checkmark {
+    font-size: 0.7rem;
+    font-weight: bold;
+}
+
+/* Notifications */
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 500;
+    opacity: 0;
+    transform: translateX(100px);
+    transition: all 0.3s ease-out;
+}
+
+.notification.notification-show {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.notification-success {
+    background: #10b981;
+    color: white;
+}
+
+.notification-error {
+    background: #ef4444;
+    color: white;
+}
+
+.notification-info {
+    background: #3b82f6;
+    color: white;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .event-modal-content {
+        width: 95%;
+        max-height: 95vh;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .event-modal-header {
+        padding: 1rem;
+    }
+
+    .event-form {
+        padding: 1rem;
+    }
+}
+</style>

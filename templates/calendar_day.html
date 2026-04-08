@@ -1,0 +1,255 @@
+<!-- Day view template -->
+<div class="day-view-container">
+  <div class="day-view-header">
+    <h2>{{ calendar_data.date.strftime('%A, %B %d, %Y') }}</h2>
+    <div class="day-phase-info">
+      <span class="day-phase-badge {{ calendar_data.phase_class }}">
+        {{ calendar_data.phase }}
+      </span>
+      <span class="day-cycle-info">Day {{ calendar_data.day_in_cycle }} of cycle</span>
+    </div>
+  </div>
+
+  <div class="day-view-content">
+    <!-- Time Grid -->
+    <div class="day-time-grid">
+      {% for hour in range(0, 24) %}
+        <div class="day-hour-block" data-hour="{{ hour }}">
+          <div class="day-hour-label">
+            {% if hour == 0 %}
+              12 AM
+            {% elif hour < 12 %}
+              {{ hour }} AM
+            {% elif hour == 12 %}
+              12 PM
+            {% else %}
+              {{ hour - 12 }} PM
+            {% endif %}
+          </div>
+          <div class="day-hour-content" data-date="{{ calendar_data.date.strftime('%Y-%m-%d') }}" data-hour="{{ hour }}">
+            <!-- Events will be inserted here by JavaScript -->
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- All Day Events Section -->
+    <div class="day-all-day-section">
+      <h3>All Day Events</h3>
+      <div class="day-all-day-events" data-date="{{ calendar_data.date.strftime('%Y-%m-%d') }}">
+        <!-- All-day events will be inserted here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Add Event Button -->
+  <button class="day-quick-add-btn" id="dayQuickAddBtn" title="Add event to this day">
+    <span class="plus-icon">+</span> Add Event
+  </button>
+</div>
+
+<style>
+/* Day View Styles */
+.day-view-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.day-view-header {
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.day-view-header h2 {
+  margin: 0 0 1rem 0;
+  color: #111827;
+  font-size: 1.75rem;
+}
+
+.day-phase-info {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+}
+
+.day-phase-badge {
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-weight: 600;
+  color: white;
+  font-size: 0.875rem;
+}
+
+.day-cycle-info {
+  color: #6b7280;
+  font-size: 0.875rem;
+}
+
+.day-view-content {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.day-all-day-section {
+  padding: 1.5rem;
+  border-bottom: 2px solid #e5e7eb;
+  background: #f9fafb;
+}
+
+.day-all-day-section h3 {
+  margin: 0 0 1rem 0;
+  font-size: 1rem;
+  color: #374151;
+}
+
+.day-all-day-events {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 60px;
+}
+
+.day-time-grid {
+  padding: 1rem;
+}
+
+.day-hour-block {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  border-bottom: 1px solid #e5e7eb;
+  min-height: 60px;
+}
+
+.day-hour-block:last-child {
+  border-bottom: none;
+}
+
+.day-hour-label {
+  padding: 0.5rem 1rem;
+  color: #6b7280;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-right: 1px solid #e5e7eb;
+}
+
+.day-hour-content {
+  padding: 0.5rem;
+  position: relative;
+  min-height: 50px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.day-hour-content:hover {
+  background: #f9fafb;
+}
+
+.day-event-in-hour {
+  background: #3b82f6;
+  color: white;
+  padding: 0.5rem;
+  border-radius: 6px;
+  margin-bottom: 0.25rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.day-event-in-hour:hover {
+  transform: translateX(4px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.day-event-title {
+  font-weight: 600;
+  font-size: 0.875rem;
+  margin-bottom: 0.25rem;
+}
+
+.day-event-time {
+  font-size: 0.75rem;
+  opacity: 0.9;
+}
+
+.day-event-location {
+  font-size: 0.75rem;
+  opacity: 0.8;
+  margin-top: 0.25rem;
+}
+
+.day-quick-add-btn {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  padding: 1rem 1.5rem;
+  background: linear-gradient(135deg, #ec4899 0%, #f472b6 100%);
+  color: white;
+  border: none;
+  border-radius: 30px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(236, 72, 153, 0.4);
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  z-index: 100;
+}
+
+.day-quick-add-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(236, 72, 153, 0.5);
+}
+
+.plus-icon {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+/* Event in all-day section */
+.day-all-day-event {
+  background: #3b82f6;
+  color: white;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.day-all-day-event:hover {
+  transform: translateX(4px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Empty state */
+.day-empty-state {
+  text-align: center;
+  padding: 2rem;
+  color: #9ca3af;
+  font-style: italic;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .day-hour-block {
+    grid-template-columns: 60px 1fr;
+  }
+
+  .day-hour-label {
+    font-size: 0.75rem;
+    padding: 0.5rem;
+  }
+
+  .day-quick-add-btn {
+    bottom: 1rem;
+    right: 1rem;
+    padding: 0.75rem 1.25rem;
+    font-size: 0.875rem;
+  }
+}
+</style>

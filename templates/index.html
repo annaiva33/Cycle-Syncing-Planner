@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Cycle Syncing Planner{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <h1>Align Your Life with Your Hormonal Rhythms</h1>
+    <p>Plan your work, social life, and wellness around your menstrual cycle.</p>
+
+    {% if session.user_id %}
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Go to Dashboard</a>
+    {% else %}
+        <a href="{{ url_for('register') }}" class="btn btn-primary">Get Started</a>
+        <a href="{{ url_for('login') }}" class="btn btn-secondary">Log In</a>
+    {% endif %}
+</div>
+
+<section class="phases-intro">
+    <h2>Your Four Phases</h2>
+    <div class="phases-container">
+        <div class="phase">
+            <h3>🌸 Menstrual</h3>
+            <p>Rest, reflection, low-load tasks.</p>
+        </div>
+        <div class="phase">
+            <h3>🌼 Follicular</h3>
+            <p>Creativity, new projects, networking.</p>
+        </div>
+        <div class="phase">
+            <h3>🌕 Ovulatory</h3>
+            <p>Peak energy, presentations, social events.</p>
+        </div>
+        <div class="phase">
+            <h3>🍂 Luteal</h3>
+            <p>Planning, detail work, self‑care.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

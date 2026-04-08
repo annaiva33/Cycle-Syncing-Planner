@@ -1,0 +1,39 @@
+<!-- Year view template -->
+<div class="calendar-header">
+  <h2>{{ calendar_data.year }}</h2>
+  <p>Full year overview with phase-based coloring.</p>
+</div>
+
+<div class="year-view-container">
+  {% for month_data in calendar_data.months %}
+    <div class="year-month-card">
+      <div class="year-month-header">{{ month_data.month_short }}</div>
+
+      <div class="year-month-grid">
+        <!-- Weekday headers (single letter like Google Calendar) -->
+        <div class="year-weekday">M</div>
+        <div class="year-weekday">T</div>
+        <div class="year-weekday">W</div>
+        <div class="year-weekday">T</div>
+        <div class="year-weekday">F</div>
+        <div class="year-weekday">S</div>
+        <div class="year-weekday">S</div>
+
+        <!-- Day cells with date numbers -->
+        {% for week in month_data.weeks %}
+          {% for cell in week %}
+            {% if not cell %}
+              <div class="year-day-cell year-day-empty"></div>
+            {% else %}
+              <div class="year-day-cell {{ cell.phase_class }} {% if cell.date == today %}year-day-today{% endif %} year-day-clickable"
+                   title="{{ cell.date.strftime('%B %d, %Y') }} - {{ cell.phase }} (Day {{ cell.day_in_cycle }})"
+                   data-date="{{ cell.date.strftime('%Y-%m-%d') }}">
+                <span class="year-day-number">{{ cell.date.day }}</span>
+              </div>
+            {% endif %}
+          {% endfor %}
+        {% endfor %}
+      </div>
+    </div>
+  {% endfor %}
+</div>

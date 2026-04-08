@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Error{% endblock %}
+
+{% block content %}
+<div class="phase-card" style="max-width: 600px; margin: 2rem auto;">
+    <h1>Oops…</h1>
+    <p style="margin: 1rem 0; color: #dc2626;">{{ message }}</p>
+
+    {% if help_text %}
+    <div style="background: #fef3c7; border-left: 4px solid #f59e0b; padding: 1rem; margin: 1rem 0; border-radius: 0.5rem;">
+        <p style="margin: 0; color: #92400e;"><strong>💡 Help:</strong> {{ help_text }}</p>
+    </div>
+    {% endif %}
+
+    <div style="margin-top: 1.5rem; display: flex; gap: 0.5rem;">
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">Back to home</a>
+        <a href="{{ url_for('settings') }}" class="btn btn-primary">Go to Settings</a>
+    </div>
+</div>
+{% endblock %}
